@@ -15,7 +15,7 @@ export class MainPage {
     private isSidebarHide: boolean = false;
     /**所有任务的数据 */
     private questAllData: { [lang: string]: questAllData } = {};
-	/**搜索框是否处于输入法组词中 */
+    /**搜索框是否处于输入法组词中 */
     private isSearchComposing: boolean = false;
     /**标题对应任务数据 */
     private titleToQuest: { [lang: string]: { [key: string]: quest } } = {};
@@ -33,6 +33,10 @@ export class MainPage {
             const url = new URL(window.location.href);
             ProjectData.urlParameter = Utils.processUrlParameters(url);
             ProjectData.basicUrl = url.origin;
+
+            url.search = "";
+            window.history.replaceState(window.history.state, "", url.toString());
+
             this.forceCanvasSmooth();
             this.initVersion();
             this.initPlatform();
@@ -108,6 +112,13 @@ export class MainPage {
     }
 
     initVersion() {
+        if (ProjectData.urlParameter.has("version")) {
+            let versionIndex = ProjectConfig.versionList.indexOf(ProjectData.urlParameter.get("version")!);
+            if (versionIndex !== -1) {
+                ProjectData.selectVersionIndex = versionIndex;
+                return;
+            }
+        }
         ProjectData.selectVersionIndex = parseInt(localStorage.getItem(localEnum.selectVersionIndex) || "0");
     }
 
@@ -369,7 +380,6 @@ export class MainPage {
         // this.sendMessageToIframe({ action: msgAction.showSearchPopup, data: null });
     };
 
-
     onSearchCompositionStart = () => {
         this.isSearchComposing = true;
     };
@@ -388,9 +398,7 @@ export class MainPage {
                 $("#btnCloseSp").show().animate({ opacity: 1 }, 500);
             }
             if (ProjectData.isPhone) $("#logoBg").animate({ opacity: 0.4 }, 500);
-            const questList: quest[] = Object.values(this.titleToQuest[ProjectData.language]).filter(
-                (q) => q.title && q.title.toLocaleUpperCase().includes(value.toLocaleUpperCase()),
-            );
+            const questList: quest[] = Object.values(this.titleToQuest[ProjectData.language]).filter((q) => q.title && q.title.toLocaleUpperCase().includes(value.toLocaleUpperCase()));
             QuestList.showSearchPopup(questList);
         } else {
             this.onClosePop();
