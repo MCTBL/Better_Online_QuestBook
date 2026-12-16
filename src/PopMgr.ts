@@ -1,5 +1,6 @@
 import { AtlasMgr } from "./AtlasMgr";
 import { lang, quest } from "./Define";
+import { ProjectConfig } from "./ProjectConfig";
 import { ProjectData } from "./ProjectData";
 import { TipsMgr } from "./TipsMgr";
 import { Utils } from "./Utils";
@@ -21,7 +22,7 @@ export class PopMgr {
     };
 
     static onCopyLink = () => {
-        Utils.copyH5Str(ProjectData.basicUrl + "?id=" + this.nowID);
+        Utils.copyH5Str(ProjectData.basicUrl + "?id=" + this.nowID + "&version=" + ProjectConfig.versionList[ProjectData.selectVersionIndex]);
         TipsMgr.showTips(ProjectData.language == lang.zh ? "复制成功" : "Copy Success");
     };
 
